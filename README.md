@@ -10,14 +10,19 @@ Works on any Android 8.0+ (API 26) phone, including Pixel.
 
 - Configurable run and walk intervals (minutes + seconds), saved on the device.
 - Cycle count (e.g. 5 x run/walk) or unlimited until you stop.
-- Audible cues at every interval change: spoken "Run" / "Walk", a distinct tone, and
-  vibration. Countdown ticks during the last 3 seconds of each interval.
+- Audible cues at every interval change: spoken "Run" / "Walk", a clear chime
+  (bright for run, warm for walk), and vibration. Countdown ticks during the
+  last 3 seconds of each interval.
 - Big circular progress ring (green = run, blue = walk) with a live m:ss countdown
   for the current interval, plus an overall progress bar and cycle counter.
 - Start / Pause / Resume / Stop, both in the app and from the notification.
 - Keeps running with the screen off or the app in the background.
 
 ## Build and install
+
+The app is signed with a fixed key kept in the gitignored `keystore/` folder.
+Keep that folder safe: any APK signed with it installs over earlier ones,
+but an APK signed with a different key forces an uninstall first.
 
 1. Open this folder in [Android Studio](https://developer.android.com/studio)
    and let Gradle sync finish.
@@ -34,7 +39,7 @@ Works on any Android 8.0+ (API 26) phone, including Pixel.
 | Run minutes / seconds | Length of each running interval |
 | Walk minutes / seconds | Length of each walking interval |
 | Cycles | How many run+walk repeats; 0 = until you press Stop |
-| Countdown beeps | Ticks during the last 3 seconds of each interval |
+| Sound cues | Interval chimes and countdown ticks on/off |
 | Voice announcements | Spoken "Run" / "Walk" on/off |
 
 Settings are saved automatically and restored the next time you open the app.
@@ -64,3 +69,11 @@ on the notification, so you can control it from the lock screen.
 - `app/src/main/java/.../data/SettingsRepository.kt` - saved settings
 
 The interval colors are defined in `ui/theme/Theme.kt` (`RunColor`, `WalkColor`).
+The cue sounds are the four files in `app/src/main/res/raw/` (`cue_run`,
+`cue_walk`, `cue_tick`, `cue_finish`); swap in any WAV with the same name to
+change them.
+
+## Credits
+
+Interval sounds: [Kenney Interface Sounds](https://kenney.nl/assets/interface-sounds),
+licensed CC0 1.0 (public domain, no attribution required).

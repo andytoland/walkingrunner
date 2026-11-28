@@ -132,7 +132,7 @@ fun SettingsDialog(
 
                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 SwitchRow("Voice announcements", voice.value) { voice.value = it }
-                SwitchRow("Countdown beeps (last 3 s)", beeps.value) { beeps.value = it }
+                SwitchRow("Sound cues (chimes and ticks)", beeps.value) { beeps.value = it }
             }
         }
     )

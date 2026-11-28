@@ -109,7 +109,7 @@ fun TimerScreen(
             Controls(timerState, onStart, onPause, onResume, onStop)
 
             Text(
-                text = "Voice and beeps use the media volume",
+                text = "Voice and sounds use the media volume",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

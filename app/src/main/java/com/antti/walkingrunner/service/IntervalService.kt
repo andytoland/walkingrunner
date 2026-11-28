@@ -6,8 +6,8 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
 import android.content.pm.ServiceInfo
-import android.media.AudioManager
-import android.media.ToneGenerator
+import android.media.AudioAttributes
+import android.media.SoundPool
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
@@ -42,6 +42,9 @@ import java.util.Locale
  * It keeps running (and speaking/beeping) while the screen is off or the app
  * is in the background, and shows an ongoing notification with the remaining
  * time, plus Pause and Stop actions.
+ *
+ * Audible cues are short CC0 sample sounds (Kenney Interface Sounds) played
+ * through a SoundPool; voice announcements use the device text-to-speech engine.
  */
 class IntervalService : Service() {
 
@@ -63,8 +66,11 @@ class IntervalService : Service() {
 
     private var tts: TextToSpeech? = null
     private var ttsReady = false
-    private var announcementTone: ToneGenerator? = null
-    private var tickTone: ToneGenerator? = null
+    private var soundPool: SoundPool? = null
+    private var soundRun = 0
+    private var soundWalk = 0
+    private var soundTick = 0
+    private var soundFinish = 0
     private var vibrator: Vibrator? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private var notificationBuilder: NotificationCompat.Builder? = null
@@ -110,8 +116,7 @@ class IntervalService : Service() {
         } catch (_: Exception) {
         }
         try {
-            announcementTone?.release()
-            tickTone?.release()
+            soundPool?.release()
         } catch (_: Exception) {
         }
         engineActive = false
@@ -171,7 +176,7 @@ class IntervalService : Service() {
 
             if (runSettings.beepsEnabled && secondRemaining in 1..3 && secondRemaining != lastBeepSecond) {
                 lastBeepSecond = secondRemaining
-                tickTone?.startTone(ToneGenerator.TONE_PROP_BEEP, 100)
+                playCue(soundTick)
             }
 
             publishState()
@@ -208,7 +213,7 @@ class IntervalService : Service() {
         releaseWakeLock()
 
         vibrate(400L)
-        announcementTone?.startTone(ToneGenerator.TONE_PROP_ACK, 400)
+        playCue(soundFinish)
         speak("Workout complete")
 
         publishState()
@@ -261,15 +266,20 @@ class IntervalService : Service() {
     // ---------------------------------------------------------------------
 
     private fun initAudioAndVibration() {
-        announcementTone = try {
-            ToneGenerator(AudioManager.STREAM_MUSIC, 90)
-        } catch (_: Exception) {
-            null
-        }
-        tickTone = try {
-            ToneGenerator(AudioManager.STREAM_MUSIC, 50)
-        } catch (_: Exception) {
-            null
+        soundPool = SoundPool.Builder()
+            .setMaxStreams(2)
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
+            .build()
+        soundPool?.let { pool ->
+            soundRun = pool.load(this, R.raw.cue_run, 1)
+            soundWalk = pool.load(this, R.raw.cue_walk, 1)
+            soundTick = pool.load(this, R.raw.cue_tick, 1)
+            soundFinish = pool.load(this, R.raw.cue_finish, 1)
         }
         vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             (getSystemService(VibratorManager::class.java) as VibratorManager).defaultVibrator
@@ -291,16 +301,26 @@ class IntervalService : Service() {
         }
     }
 
+    /** Plays one of the bundled cue samples if sound cues are enabled. */
+    private fun playCue(soundId: Int) {
+        if (runSettings.beepsEnabled && soundId != 0) {
+            try {
+                soundPool?.play(soundId, 1f, 1f, 1, 0, 1f)
+            } catch (_: Exception) {
+            }
+        }
+    }
+
     private fun announcePhaseStart(phase: Phase) {
         when (phase) {
             Phase.RUN -> {
                 vibrate(300L)
-                announcementTone?.startTone(ToneGenerator.TONE_PROP_BEEP, 300)
+                playCue(soundRun)
                 speak("Run")
             }
             Phase.WALK -> {
                 vibrate(150L)
-                announcementTone?.startTone(ToneGenerator.TONE_PROP_BEEP2, 300)
+                playCue(soundWalk)
                 speak("Walk")
             }
             else -> Unit

@@ -12,17 +12,30 @@ android {
         applicationId = "com.antti.walkingrunner"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
+    }
+
+    signingConfigs {
+        create("appKey") {
+            storeFile = file("../keystore/walkingrunner.jks")
+            storePassword = "walkingrunner"
+            keyAlias = "walkingrunner"
+            keyPassword = "walkingrunner"
+        }
     }
 
     buildTypes {
         release {
+            signingConfig = signingConfigs.getByName("appKey")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+        }
+        debug {
+            signingConfig = signingConfigs.getByName("appKey")
         }
     }
 
