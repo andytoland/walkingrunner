@@ -231,7 +231,7 @@ private fun IntervalRing(
 private fun nextUpText(state: TimerState, settings: IntervalSettings): String {
     return when (state.phase) {
         Phase.RUN -> {
-            val lastRun = settings.cycles > 0 && state.cycle >= settings.totalCycles
+            val lastRun = settings.cycles > 0 && state.cycle >= settings.cycles
             if (lastRun) "Last interval, great job!" else "Next: walk ${formatMmSs(settings.walkMs)}"
         }
         Phase.WALK -> "Next: run ${formatMmSs(settings.runMs)}"

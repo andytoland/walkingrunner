@@ -316,12 +316,12 @@ class IntervalService : Service() {
             Phase.RUN -> {
                 vibrate(300L)
                 playCue(soundRun)
-                speak("Run")
+                speak("Start running")
             }
             Phase.WALK -> {
                 vibrate(150L)
                 playCue(soundWalk)
-                speak("Walk")
+                speak("Start walking")
             }
             else -> Unit
         }
