@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">RunWalk Timer</string>
+    <string name="channel_name">Interval timer</string>
+    <string name="channel_description">Shows the current run/walk interval while training</string>
+</resources>
